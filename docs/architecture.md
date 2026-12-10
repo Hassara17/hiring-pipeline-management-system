@@ -17,7 +17,7 @@ JWT-based authentication is used for protected API requests. Backend dependencie
 The application is deployed using the following infrastructure:
 
 - **Frontend:** hosted on Vercel. The deployed React application is accessible at:
-  https://hiring-pipeline-management-system-dpo6nmlmz-hassan-20f1.vercel.app/
+  https://hiring-pipeline-management-system-ous7qr1rf-hassan-20f1.vercel.app/
 - **Backend:** hosted on Render using FastAPI and Uvicorn. The backend API is accessible at:
   https://hiring-pipeline-api-fyxm.onrender.com
 - **API documentation:** FastAPI Swagger UI is available at:
