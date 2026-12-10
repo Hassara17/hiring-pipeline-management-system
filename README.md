@@ -6,7 +6,7 @@ A full-stack recruitment management application designed to streamline the hirin
 
 | Resource | Link |
 |---|---|
-| Live Application | [Open Hiring Pipeline](https://hiring-pipeline-management-system-dpo6nmlmz-hassan-20f1.vercel.app/) |
+| Live Application | [Open Hiring Pipeline](https://hiring-pipeline-management-system-ous7qr1rf-hassan-20f1.vercel.app/) |
 | GitHub Repository | [View Source Code](https://github.com/Hassara17/hiring-pipeline-management-system) |
 | Backend API | [Render API](https://hiring-pipeline-api-fyxm.onrender.com) |
 | API Documentation | [FastAPI Swagger UI](https://hiring-pipeline-api-fyxm.onrender.com/docs) |
