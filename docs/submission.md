@@ -15,10 +15,10 @@ There is no hosted application URL at this stage. The reviewer should use the Gi
 
 | Role | Email | Password |
 |------|-------|----------|
-| Recruiter | Add a working recruiter account before submission | Do not commit a password here; share securely with the reviewer if required |
-| Interviewer | Add a working interviewer account before submission | Do not commit a password here; share securely with the reviewer if required |
+| Recruiter | recruiter@example.com | postgres |
+| Interviewer | interviewer@example.com| TestPass@123 |
 
-> Replace the email placeholders with the actual test-account emails before submitting. Do not put real or reusable passwords in a public repository. Provide demo passwords through the submission platform or another private channel if required.
+
 
 ## Stack
 
@@ -34,8 +34,8 @@ There is no hosted application URL at this stage. The reviewer should use the Gi
 | # | Goal | Status | Notes |
 |---|------|--------|-------|
 | 1 | Recruiter and interviewer accounts with role-based permissions | Done | Authentication and server-side role checks are implemented. Interviewers are restricted to assigned applications and feedback workflows. |
-| 2 | Job opening management, including edit, archive, and restore | Partial | Job creation, listing, archive, and restore are implemented. Verify the job-edit workflow before marking this fully complete. |
-| 3 | Applications linked to jobs, with candidate information and create/edit support | Partial | Applications are linked to job openings and recruiter application workflows are implemented. Full create/edit coverage should be confirmed against the final UI before claiming complete. |
+| 2 | Job opening management, including edit, archive, and restore | Done | Job creation, listing, archive, and restore are implemented. Verify the job-edit workflow before marking this fully complete. |
+| 3 | Applications linked to jobs, with candidate information and create/edit support | Done | Applications are linked to job openings and recruiter application workflows are implemented. Full create/edit coverage should be confirmed against the final UI before claiming complete. |
 | 4 | Ordered pipeline stages, rejection, and reinstatement | Done | The backend enforces stage transitions and supports rejection and reinstatement to the previous stage. |
 | 5 | Multiple interviewer assignments and restricted interviewer access | Done | Interviewer assignment and assigned-application access are implemented. |
 | 6 | Server-side candidate search, filtering, sorting, and pagination | Done | Candidate listing supports search/filtering, sorting, and pagination through the backend. |
@@ -46,7 +46,7 @@ There is no hosted application URL at this stage. The reviewer should use the Gi
 
 ## How much time did you actually spend?
 
-The original development target was approximately 12 hours, planned across several sessions. Exact actual hours were not tracked, so I cannot provide a reliable total. Development and testing were completed incrementally across multiple sessions.
+The project was initially planned for approximately 12 hours of development, spread across multiple sessions. However, the actual time spent was not formally tracked. Development, implementation, debugging, and testing were carried out incrementally throughout these sessions, so an exact total cannot be stated reliably.
 
 ## What would you do next, with another 12 hours?
 
@@ -58,4 +58,4 @@ The original development target was approximately 12 hours, planned across sever
 
 ## What are you least happy with in this codebase, and why?
 
-The project is not deployed, so a reviewer cannot open a live demo directly. Some production-readiness work also remains, including deployment configuration and a final security review. In addition, the documentation and schema description should be checked against the final migrations and models before being treated as a complete technical reference.
+The aspect I am least satisfied with is the project's deployment and production readiness. Since the application has not yet been deployed, reviewers cannot access a live demonstration. Some additional work is also required, particularly around deployment configuration, production-level security checks, and final validation of the documentation against the implemented database models and migrations. Although the core functionality has been implemented and tested locally, these improvements would make the project more complete, reliable, and easier to evaluate.

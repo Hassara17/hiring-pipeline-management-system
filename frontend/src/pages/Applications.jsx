@@ -13,6 +13,9 @@ import {
   Download,
   ArrowRight,
   XCircle,
+  UserPlus,
+  Plus,
+  X,
 } from "lucide-react";
 
 import api from "../services/api";
@@ -26,6 +29,14 @@ const stages = [
   "HIRED",
   "REJECTED",
 ];
+
+const initialApplicantForm = {
+  candidate_name: "",
+  candidate_email: "",
+  job_id: "",
+  source: "",
+  notes: "",
+};
 
 function Applications() {
   const { user, logout } = useAuth();
@@ -49,6 +60,11 @@ function Applications() {
   const [bulkReason, setBulkReason] = useState("");
   const [bulkResults, setBulkResults] = useState(null);
 
+  // Add applicant form state
+  const [showApplicantForm, setShowApplicantForm] = useState(false);
+  const [applicantForm, setApplicantForm] = useState(initialApplicantForm);
+  const [creatingApplicant, setCreatingApplicant] = useState(false);
+
   const [filters, setFilters] = useState({
     search: "",
     job_id: "",
@@ -60,6 +76,11 @@ function Applications() {
 
   const [appliedFilters, setAppliedFilters] = useState(filters);
 
+  // Only active, open jobs can receive new applications
+  const availableJobs = jobs.filter(
+    (job) => !job.is_archived && job.status === "OPEN"
+  );
+
   // Load available jobs
   useEffect(() => {
     let active = true;
@@ -69,7 +90,7 @@ function Applications() {
         const response = await api.get("/jobs/");
 
         if (active) {
-          setJobs(response.data);
+          setJobs(Array.isArray(response.data) ? response.data : []);
         }
       } catch (err) {
         if (active) {
@@ -133,7 +154,7 @@ function Applications() {
     };
   }, [page, pageSize, appliedFilters]);
 
-  // Used by refresh and bulk actions
+  // Refresh applications using current filters
   const fetchApplications = async () => {
     try {
       setLoading(true);
@@ -165,6 +186,68 @@ function Applications() {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Applicant form handlers
+  const handleApplicantFormChange = (event) => {
+    const { name, value } = event.target;
+
+    setApplicantForm((current) => ({
+      ...current,
+      [name]: value,
+    }));
+  };
+
+  const handleAddApplicant = async (event) => {
+    event.preventDefault();
+
+    if (!applicantForm.job_id) {
+      setError("Please select a job position.");
+      return;
+    }
+
+    try {
+      setCreatingApplicant(true);
+      setError("");
+      setSuccess("");
+
+      const payload = {
+        job_id: Number(applicantForm.job_id),
+        candidate_name: applicantForm.candidate_name.trim(),
+        candidate_email: applicantForm.candidate_email.trim(),
+        source: applicantForm.source.trim() || null,
+        notes: applicantForm.notes.trim() || null,
+      };
+
+      await api.post("/applications/", payload);
+
+      setApplicantForm(initialApplicantForm);
+      setShowApplicantForm(false);
+      setSelectedIds([]);
+      setBulkResults(null);
+
+      setSuccess("Applicant added successfully. The application has been placed in the APPLIED stage.");
+
+      // Return to the first page so the newest application is visible
+      if (page !== 1) {
+        setPage(1);
+      } else {
+        await fetchApplications();
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.detail ||
+          "Unable to add applicant. Please check the details and try again."
+      );
+    } finally {
+      setCreatingApplicant(false);
+    }
+  };
+
+  const handleCloseApplicantForm = () => {
+    setShowApplicantForm(false);
+    setApplicantForm(initialApplicantForm);
+    setError("");
   };
 
   const handleLogout = () => {
@@ -391,6 +474,18 @@ function Applications() {
 
           <div className="application-heading-actions">
             <button
+              className="search-button"
+              onClick={() => {
+                setError("");
+                setSuccess("");
+                setShowApplicantForm((current) => !current);
+              }}
+            >
+              <UserPlus size={16} />
+              Add Applicant
+            </button>
+
+            <button
               className="refresh-button"
               onClick={fetchApplications}
               disabled={loading || bulkLoading}
@@ -409,6 +504,152 @@ function Applications() {
             </button>
           </div>
         </div>
+
+        {/* Add Applicant Form */}
+        {showApplicantForm && (
+          <section className="application-filter-panel add-applicant-panel">
+            <div className="applications-table-heading">
+              <div>
+                <h3>
+                  <UserPlus size={20} />
+                  Add New Applicant
+                </h3>
+                <p>
+                  Enter candidate information and select an open job
+                  position.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="reset-button"
+                onClick={handleCloseApplicantForm}
+                disabled={creatingApplicant}
+              >
+                <X size={16} />
+                Close
+              </button>
+            </div>
+
+            <form onSubmit={handleAddApplicant}>
+              <div className="application-filter-grid">
+                <div className="form-group">
+                  <label htmlFor="candidate_name">
+                    Candidate Name *
+                  </label>
+                  <input
+                    id="candidate_name"
+                    name="candidate_name"
+                    type="text"
+                    value={applicantForm.candidate_name}
+                    onChange={handleApplicantFormChange}
+                    placeholder="Enter candidate full name"
+                    minLength={2}
+                    maxLength={150}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="candidate_email">
+                    Candidate Email *
+                  </label>
+                  <input
+                    id="candidate_email"
+                    name="candidate_email"
+                    type="email"
+                    value={applicantForm.candidate_email}
+                    onChange={handleApplicantFormChange}
+                    placeholder="candidate@example.com"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="applicant_job_id">
+                    Job Position *
+                  </label>
+                  <select
+                    id="applicant_job_id"
+                    name="job_id"
+                    value={applicantForm.job_id}
+                    onChange={handleApplicantFormChange}
+                    required
+                  >
+                    <option value="">Select a job position</option>
+                    {availableJobs.map((job) => (
+                      <option key={job.id} value={job.id}>
+                        {job.title} (Job #{job.id})
+                      </option>
+                    ))}
+                  </select>
+
+                  {availableJobs.length === 0 && (
+                    <small>
+                      No open job positions available. Create or reopen
+                      a job before adding an applicant.
+                    </small>
+                  )}
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="applicant_source">
+                    Application Source
+                  </label>
+                  <input
+                    id="applicant_source"
+                    name="source"
+                    type="text"
+                    value={applicantForm.source}
+                    onChange={handleApplicantFormChange}
+                    placeholder="e.g. LinkedIn, Referral, Website"
+                    maxLength={100}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="applicant_notes">
+                    Notes
+                  </label>
+                  <textarea
+                    id="applicant_notes"
+                    name="notes"
+                    value={applicantForm.notes}
+                    onChange={handleApplicantFormChange}
+                    placeholder="Enter additional candidate information..."
+                    rows={4}
+                  />
+                </div>
+              </div>
+
+              <div className="application-filter-actions">
+                <button
+                  type="submit"
+                  className="search-button"
+                  disabled={
+                    creatingApplicant || availableJobs.length === 0
+                  }
+                >
+                  <Plus size={17} />
+                  {creatingApplicant ? "Adding Applicant..." : "Save Applicant"}
+                </button>
+
+                <button
+                  type="button"
+                  className="reset-button"
+                  onClick={handleCloseApplicantForm}
+                  disabled={creatingApplicant}
+                >
+                  Cancel
+                </button>
+              </div>
+
+              <p>
+                <strong>Initial Stage:</strong> APPLIED
+              </p>
+            </form>
+          </section>
+        )}
 
         <section className="application-summary">
           <div>
